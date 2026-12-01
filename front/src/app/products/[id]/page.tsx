@@ -196,7 +196,6 @@ export default async function ProductDetailPage({
             </Link>
 
             <div className="hidden flex-col gap-2.5 border-t border-border pt-4 md:flex">
-              <p className="text-sm font-semibold">Contacter le vendeur</p>
               {product.status === "SOLD" ? (
                 <div className="rounded-lg bg-muted px-4 py-3 text-center text-sm font-medium text-muted-foreground">
                   Vendu

@@ -173,7 +173,13 @@ export async function deleteProduct(req: Request, res: Response) {
 
     const deleted = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findFirst({
-        where: { productId: id, status: { not: "CANCELLED" } },
+        where: {
+          productId: id,
+          OR: [
+            { status: { notIn: ["CANCELLED", "EXPIRED"] } },
+            { paymentStatus: { in: ["HELD", "RELEASED"] } },
+          ],
+        },
         select: { id: true },
       });
 
@@ -182,7 +188,11 @@ export async function deleteProduct(req: Request, res: Response) {
       }
 
       await tx.order.deleteMany({
-        where: { productId: id, status: "CANCELLED" },
+        where: {
+          productId: id,
+          status: { in: ["CANCELLED", "EXPIRED"] },
+          paymentStatus: { in: ["NONE", "REFUNDED"] },
+        },
       });
       await tx.wishlist.deleteMany({ where: { productId: id } });
       await tx.product.delete({ where: { id } });
@@ -191,7 +201,8 @@ export async function deleteProduct(req: Request, res: Response) {
 
     if (!deleted) {
       return res.status(409).json({
-        message: "Impossible de supprimer un produit associé à une commande non annulée.",
+        message:
+          "Impossible de supprimer un produit associé à une commande active ou à un paiement non clôturé.",
       });
     }
 
@@ -207,7 +218,8 @@ export async function deleteProduct(req: Request, res: Response) {
       error.code === "P2003"
     ) {
       return res.status(409).json({
-        message: "Impossible de supprimer ce produit car il est lié à une commande non annulée.",
+        message:
+          "Impossible de supprimer ce produit car une commande ou un paiement y est encore lié.",
       });
     }
     console.error(error);
