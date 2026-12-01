@@ -31,7 +31,8 @@ export function DeleteProductButton({ productId, sellerId }: DeleteProductButton
       router.push("/")
       router.refresh()
     } else {
-      alert("Erreur lors de la suppression")
+      const error = await res.json().catch(() => null)
+      alert(error?.message ?? "Erreur lors de la suppression")
     }
   }
 

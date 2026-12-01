@@ -171,13 +171,42 @@ export async function deleteProduct(req: Request, res: Response) {
       return res.status(403).json({ message: "Vous n'êtes pas le propriétaire de ce produit" });
     }
 
+    const deleted = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findFirst({
+        where: { productId: id },
+        select: { id: true },
+      });
+
+      if (order) {
+        return false;
+      }
+
+      await tx.wishlist.deleteMany({ where: { productId: id } });
+      await tx.product.delete({ where: { id } });
+      return true;
+    });
+
+    if (!deleted) {
+      return res.status(409).json({
+        message: "Impossible de supprimer un produit associé à une commande.",
+      });
+    }
+
     for (const img of product.images) {
       await removeFile(img.url);
     }
-
-    await prisma.product.delete({ where: { id } });
     return res.status(200).json({ message: "Produit supprimé" });
   } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2003"
+    ) {
+      return res.status(409).json({
+        message: "Impossible de supprimer ce produit car il est lié à une commande.",
+      });
+    }
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
   }
