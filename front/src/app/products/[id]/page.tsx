@@ -138,17 +138,15 @@ export default async function ProductDetailPage({
             </div>
 
             <div className="border-t border-border pt-5">
-              <h2 className="text-lg font-semibold">Description</h2>
               <p className="mt-2 whitespace-pre-line leading-7 text-muted-foreground">
                 {product.description}
               </p>
             </div>
 
-            <div className="border-t border-border pt-5">
+            <div className="pt-5">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <div>
-                  <p className="text-sm font-medium">Adress</p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {product.address}
                   </p>
@@ -156,7 +154,7 @@ export default async function ProductDetailPage({
               </div>
             </div>
 
-            <div className="flex items-center gap-3 border-t border-border pt-4">
+            <div className="flex items-center gap-3  pt-4">
               <WishlistButton productId={product.id} />
               <DeleteProductButton
                 productId={product.id}
