@@ -173,7 +173,7 @@ export async function deleteProduct(req: Request, res: Response) {
 
     const deleted = await prisma.$transaction(async (tx) => {
       const order = await tx.order.findFirst({
-        where: { productId: id },
+        where: { productId: id, status: { not: "CANCELLED" } },
         select: { id: true },
       });
 
@@ -181,6 +181,9 @@ export async function deleteProduct(req: Request, res: Response) {
         return false;
       }
 
+      await tx.order.deleteMany({
+        where: { productId: id, status: "CANCELLED" },
+      });
       await tx.wishlist.deleteMany({ where: { productId: id } });
       await tx.product.delete({ where: { id } });
       return true;
@@ -188,7 +191,7 @@ export async function deleteProduct(req: Request, res: Response) {
 
     if (!deleted) {
       return res.status(409).json({
-        message: "Impossible de supprimer un produit associé à une commande.",
+        message: "Impossible de supprimer un produit associé à une commande non annulée.",
       });
     }
 
@@ -204,7 +207,7 @@ export async function deleteProduct(req: Request, res: Response) {
       error.code === "P2003"
     ) {
       return res.status(409).json({
-        message: "Impossible de supprimer ce produit car il est lié à une commande.",
+        message: "Impossible de supprimer ce produit car il est lié à une commande non annulée.",
       });
     }
     console.error(error);
