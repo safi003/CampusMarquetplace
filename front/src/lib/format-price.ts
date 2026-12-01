@@ -16,6 +16,14 @@ export function formatPrice(
   return `${value.toLocaleString()} ${CURRENCY_SYMBOLS[currency] || currency}`;
 }
 
+export function formatDate(dateString: string | Date): string {
+  return new Date(dateString).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 export const CURRENCIES = [
   { value: "FCFA", label: "FCFA" },
   { value: "FG", label: "FG (Franc Guinéen)" },

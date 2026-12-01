@@ -27,15 +27,17 @@ export function CategoryProductCarousel({ categoryName, products }: CategoryCaro
 
   if (products.length === 0) return null
 
+  const slug = products[0].category.slug
+
   return (
     <section>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-2xl font-semibold text-foreground">{categoryName}</h2>
         <Link
-          href={`/categories/${products[0].category.slug}`}
+          href={`/categories/${slug}`}
           className="text-sm font-medium text-[#4AA3A2] hover:underline"
         >
-          Voir tout →
+          Voir plus d'annonces →
         </Link>
       </div>
       <div className="relative w-full group">

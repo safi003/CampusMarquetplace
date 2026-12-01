@@ -80,3 +80,11 @@ app.set("io", io);
 httpServer.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+process.on("unhandledRejection", (reason) => {
+  console.error("Rejet non géré :", reason);
+});
+
+process.on("uncaughtException", (error) => {
+  console.error("Exception non gérée :", error);
+});

@@ -4,6 +4,10 @@ import prisma from "./lib/prisma";
 import { notifyUser } from "./lib/notify";
 
 export function setupSocket(io: Server) {
+  io.on("error", (error) => {
+    console.error("Erreur socket.io serveur :", error);
+  });
+
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token as string | undefined;
     if (!token) return next(new Error("Token manquant"));
@@ -21,6 +25,10 @@ export function setupSocket(io: Server) {
   io.on("connection", (socket) => {
     const userId = socket.data.userId as number;
     socket.join(`user:${userId}`);
+
+    socket.on("error", (error) => {
+      console.error(`Erreur socket utilisateur ${userId}:`, error);
+    });
 
     socket.on("message:send", async (payload, ack) => {
       try {

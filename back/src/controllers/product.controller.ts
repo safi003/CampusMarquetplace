@@ -95,7 +95,10 @@ export async function createProduct(req: Request, res: Response) {
 
 export async function getProducts(req: Request, res: Response) {
   try {
-    const { search, categoryId, sellerId } = req.query;
+    const { search, categoryId, sellerId, page = "1", limit = "20", random = "false" } = req.query;
+
+    const take = Math.min(Math.max(Number(limit), 1), 100);
+    const skip = (Math.max(Number(page), 1) - 1) * take;
 
     const products = await prisma.product.findMany({
       where: {
@@ -104,18 +107,26 @@ export async function getProducts(req: Request, res: Response) {
         ...(sellerId && { sellerId: Number(sellerId) }),
       },
       include: {
-        seller: { select: { id: true, name: true } }, // jamais le password
+        seller: { select: { id: true, name: true } },
         category: true,
         images: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: random === "true" ? { updatedAt: "asc" } : { createdAt: "desc" },
+      take,
+      skip,
     });
 
+    // Recherche texte (garde ton filtre existant)
     const results = search
       ? products.filter((product) => matchesSearch(product, String(search)))
       : products;
 
-    return res.status(200).json(results);
+    // Mélange léger si demandé
+    const shuffled = random === "true"
+      ? results.sort(() => Math.random() - 0.5)
+      : results;
+
+    return res.status(200).json(shuffled);
   } catch (error) {
     console.error(error);
     return res.status(500).json({ message: "Erreur serveur" });
